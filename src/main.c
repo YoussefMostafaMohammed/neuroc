@@ -6,24 +6,46 @@
 #include "rng.h"
 #include "plt.h"
 #include "flt.h"
-#define _POSIX_C_SOURCE 199309L
-#define SAMPLE_LEN 100000000
+
+#define SAMPLE_LEN (10 * 1000 * 1000)
+#define CUTOFF 8.0f
 float buffer[SAMPLE_LEN] = {};
+
 struct timespec start_time;
+struct timespec end_time;
+
+double prob_dens(float x){
+  return (1.0/sqrtf(2*(22.0/7.0))) * expf( -0.5 * x * x);
+}
+
+double rng_norm_new(void){
+  while(true){
+    double x = (rand_f()  * 2.0 * CUTOFF) - CUTOFF;
+    double y = rand_f();
+    if(y<prob_dens(x)){
+      return x;
+    }
+  }
+}
 
 int main()
 {
   rng_seed(time(NULL),1);
-  double mean=0.0f;
-  float min=0.5,max=0.5;
-  uint64_t clock_start_time = clock_gettime(CLOCK_MONOTONIC,&start_time);
+  double mean = 0.0f;
+  float min = 0.5f, max = 0.5f;
+  clock_gettime(CLOCK_MONOTONIC,&start_time);
 
   for (int i = 0; i < SAMPLE_LEN; i++)
   {
-    buffer[i] = rand_norm_n(10);
+    buffer[i] = rng_norm_new();
   }
 
-
+  clock_gettime(CLOCK_MONOTONIC,&end_time);
+  double elapsed_time =
+        (end_time.tv_sec - start_time.tv_sec) +
+        (end_time.tv_nsec - start_time.tv_nsec) / 1e9;
+  
+  printf("time= %0.8f Nano second\n",elapsed_time/SAMPLE_LEN*1e9);
   for (int i = 0; i < SAMPLE_LEN; i++)
   {
     mean+=buffer[i];
@@ -44,6 +66,8 @@ int main()
 
   var/=SAMPLE_LEN;
   kur/=SAMPLE_LEN;
+  kur = (kur / (var * var)) - 3.0;
+
   std=sqrtf(var);
 
   plot_hist(buffer, SAMPLE_LEN, 8, 80);
