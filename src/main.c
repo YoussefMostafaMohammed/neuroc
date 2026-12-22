@@ -1,7 +1,5 @@
 #include <stdio.h>
 #include <stdint.h>
-#include <stdlib.h>
-#include <string.h>
 #include <time.h>
 #include "rng.h"
 #include "plt.h"
@@ -9,19 +7,35 @@
 
 #define SAMPLE_LEN (10 * 1000 * 1000)
 #define CUTOFF 8.0f
+#define LAYER_BITS 1
+#define LAYER_COUNT 1 << LAYER_BITS
+
 float buffer[SAMPLE_LEN] = {};
 
 struct timespec start_time;
 struct timespec end_time;
 
-double prob_dens(float x){
+#if 0
+float prob_dens(float x){
   return (1.0/sqrtf(2*(22.0/7.0))) * expf( -0.5 * x * x);
 }
+#else
+float prob_dens(float x){
+  return 1.0f - x;
+}
+#endif
+
+float lay_xs[]={1.0f, 0.5f, 0.0f};
+float lay_ys[]={0.0f, 0.5f, 1.0f};
+
 
 double rng_norm_new(void){
-  while(true){
-    double x = (rand_f()  * 2.0 * CUTOFF) - CUTOFF;
-    double y = rand_f();
+  while(1){
+   // double x = (rand_f()  * 2.0 * CUTOFF) - CUTOFF;
+    uint32_t layer_idx = rand_u() >> (32 - LAYER_BITS);
+    float layer_height=lay_ys[layer_idx + 1] - lay_ys[layer_idx];
+    float x = rand_f() * lay_xs[layer_idx];
+    float y = lay_ys[layer_idx] + rand_f() * layer_height;
     if(y<prob_dens(x)){
       return x;
     }
@@ -70,7 +84,7 @@ int main()
 
   std=sqrtf(var);
 
-  plot_hist(buffer, SAMPLE_LEN, 8, 80);
+  plot_hist(buffer, SAMPLE_LEN, 16, 80);
   printf("range = [%0.12f %0.12f] ,mean= %0.3f\n",min,max,mean);
   printf("var= %0.4f\n",var);
   printf("std= %0.4f\n",std);
