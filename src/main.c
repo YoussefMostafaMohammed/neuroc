@@ -1,26 +1,31 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdint.h>
+#include <sys/types.h>
 #include <time.h>
 #include "rng.h"
 #include "plt.h"
 #include "flt.h"
+#include <math.h>
 
 #define SAMPLE_LEN (10 * 1000 * 1000)
-#define X_LIMIT 1.0f
+#define X_LIMIT  16.0f
 #define Y_LIMIT 1.0f
-#define LAYER_BITS 4
+#define LAYER_BITS 9
 #define LAYER_COUNT (1 << LAYER_BITS)
-#define SEARCH_ROUNDS 8
-
+#define SEARCH_ROUNDS (1<<LAYER_BITS)
 float buffer[SAMPLE_LEN] = {};
 
 struct timespec start_time;
 struct timespec end_time;
 
-#if 0
+#if 1
 float prob_dens(float x){
-  return (1.0/sqrtf(2*(22.0/7.0))) * expf( -0.5 * x * x);
+  return  expf( -0.5 * x * x);
+}
+float prob_dens_inv(float y)
+{
+    return sqrtf(-2.0f * logf(y));
 }
 #else
 float prob_dens(float x){
@@ -36,10 +41,10 @@ float lay_ys[( LAYER_COUNT + 1)]={0.0f};
 
 void calc_layers(void){
   float areaMin = 0 , areaMax = X_LIMIT * Y_LIMIT;
-
   for(size_t i=0; i<SEARCH_ROUNDS; i++) 
   {
-    
+    lay_xs[0] = X_LIMIT;
+    lay_ys[0] = 0.0f;
     float area = (areaMax + areaMin) * 0.5f;
     float final_height=0.0f; 
     for(size_t j=0;j<LAYER_COUNT;j++){
@@ -47,12 +52,12 @@ void calc_layers(void){
       float layer_width=lay_xs[j];
       float layer_height=area/layer_width;
       lay_ys[j+1]=lay_ys[j]+layer_height;
-      lay_xs[j+1]= prob_dens_inv(lay_ys[j+1]);
       final_height=lay_ys[j+1]; 
       if(final_height>Y_LIMIT)
       {
         break;
       }
+      lay_xs[j+1]= prob_dens_inv(lay_ys[j+1]);
     }
     if(final_height>Y_LIMIT){
       areaMax=area;
@@ -64,14 +69,17 @@ void calc_layers(void){
 }
 
 double rng_norm_new(void){
-  while(1){
-   // double x = (rand_f()  * 2.0 * CUTOFF) - CUTOFF;
-    uint32_t layer_idx = rand_u() >>  (32 - LAYER_BITS) ;
-    float layer_height=lay_ys[layer_idx + 1] - lay_ys[layer_idx];
+  while(1){uint32_t roll=rand_u(); 
+    uint32_t layer_idx = roll >>  (32 - LAYER_BITS) ;
     float x = rand_f() * lay_xs[layer_idx];
+    int sign=(roll&2u)-1;
+    if(x<lay_xs[layer_idx+1]){
+      return sign*x;
+    } 
+    float layer_height=lay_ys[layer_idx + 1] - lay_ys[layer_idx];
     float y = lay_ys[layer_idx] + rand_f() * layer_height;
     if(y<prob_dens(x)){
-      return x;
+      return x*sign;
     }
   }
 }
@@ -120,7 +128,7 @@ int main()
 
   std=sqrtf(var);
 
-  plot_hist(buffer, SAMPLE_LEN, 16, 80);
+  plot_hist(buffer, SAMPLE_LEN, 26, 80);
   printf("range = [%0.12f %0.12f] ,mean= %0.3f\n",min,max,mean);
   printf("var= %0.4f\n",var);
   printf("std= %0.4f\n",std);
