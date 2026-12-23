@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <time.h>
@@ -6,9 +7,11 @@
 #include "flt.h"
 
 #define SAMPLE_LEN (10 * 1000 * 1000)
-#define CUTOFF 8.0f
-#define LAYER_BITS 1
-#define LAYER_COUNT 1 << LAYER_BITS
+#define X_LIMIT 1.0f
+#define Y_LIMIT 1.0f
+#define LAYER_BITS 4
+#define LAYER_COUNT (1 << LAYER_BITS)
+#define SEARCH_ROUNDS 8
 
 float buffer[SAMPLE_LEN] = {};
 
@@ -23,16 +26,47 @@ float prob_dens(float x){
 float prob_dens(float x){
   return 1.0f - x;
 }
+float prob_dens_inv(float x){
+  return 1.0f - x;
+}
 #endif
 
-float lay_xs[]={1.0f, 0.5f, 0.0f};
-float lay_ys[]={0.0f, 0.5f, 1.0f};
+float lay_xs[( LAYER_COUNT + 1)]={X_LIMIT};
+float lay_ys[( LAYER_COUNT + 1)]={0.0f};
 
+void calc_layers(void){
+  float areaMin = 0 , areaMax = X_LIMIT * Y_LIMIT;
+
+  for(size_t i=0; i<SEARCH_ROUNDS; i++) 
+  {
+    
+    float area = (areaMax + areaMin) * 0.5f;
+    float final_height=0.0f; 
+    for(size_t j=0;j<LAYER_COUNT;j++){
+
+      float layer_width=lay_xs[j];
+      float layer_height=area/layer_width;
+      lay_ys[j+1]=lay_ys[j]+layer_height;
+      lay_xs[j+1]= prob_dens_inv(lay_ys[j+1]);
+      final_height=lay_ys[j+1]; 
+      if(final_height>Y_LIMIT)
+      {
+        break;
+      }
+    }
+    if(final_height>Y_LIMIT){
+      areaMax=area;
+    }else{
+      areaMin=area;
+    }
+  }
+  return;
+}
 
 double rng_norm_new(void){
   while(1){
    // double x = (rand_f()  * 2.0 * CUTOFF) - CUTOFF;
-    uint32_t layer_idx = rand_u() >> (32 - LAYER_BITS);
+    uint32_t layer_idx = rand_u() >>  (32 - LAYER_BITS) ;
     float layer_height=lay_ys[layer_idx + 1] - lay_ys[layer_idx];
     float x = rand_f() * lay_xs[layer_idx];
     float y = lay_ys[layer_idx] + rand_f() * layer_height;
@@ -43,7 +77,9 @@ double rng_norm_new(void){
 }
 
 int main()
+
 {
+  calc_layers();
   rng_seed(time(NULL),1);
   double mean = 0.0f;
   float min = 0.5f, max = 0.5f;
