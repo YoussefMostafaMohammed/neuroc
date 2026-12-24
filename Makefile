@@ -7,12 +7,13 @@ INC_DIRS = $(sort $(dir $(wildcard $(SRC)/*/*.h)))
 CPPFLAGS = $(addprefix -I,$(INC_DIRS))
 
 NAME=main
+GEN_SRCS=$(SRC)/rng/rng_zig_layers.c
 
 SRC=src
 OBJ=obj
 BIN=bin
 
-LIB_SRCS= $(wildcard $(SRC)/*/*.c)
+LIB_SRCS= $(wildcard $(SRC)/*/*.c) $(GEN_SRCS)
 BIN_SRCS= $(wildcard $(SRC)/*.c)
 ALL_SRCS= $(BIN_SRCS) $(LIB_SRCS)
 
@@ -34,12 +35,18 @@ $(BIN)/%: $(OBJ)/%.o $(LIB_OBJS)
 	@mkdir -p $(@D)
 	$(CC) $(LDLIBS) $(LDFLAGS) $^ -o $@
 
+$(SRC)/rng/rng_zig_layers.c:$(BIN)/rng_zig_layers_gen
+	$< > $@
+
+$(BIN)/rng_zig_layers_gen: $(SRC)/rng_zig_layers_gen.c 
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) $< -o $@
+
 $(OBJ)/%.o: $(SRC)/%.c
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $< -c -o $@
 
-run: $(BIN)/$(NAME) $(BIN)/rng_zig_layers_gen 
-	@./$(BIN)/rng_zig_layers_gen > $(SRC)/rng/rng_zig_layers.c
+run: $(BIN)/$(NAME)
 	@./$<
 
 watch:
@@ -48,6 +55,9 @@ watch:
 clean:
 	@rm -rf $(OBJ) $(BIN) image.ppm
 
-.PHONY: all run watch clean open
+clean-gen: clean
+	@rm -rf src/rng/rng_zig_layers
+
+.PHONY: all run watch clean open clean-gen
 
 -include $(DEPS)

@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <math.h>
 #define RNG_ZIGGURATE_LAYER_BITS 8
-#define RNG_SEARCH_ROUNDS_BITS 5
+#define RNG_SEARCH_ROUNDS_BITS 6
 extern const float lay_xs[];
 extern const float lay_ys[];
 
