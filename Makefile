@@ -38,7 +38,8 @@ $(OBJ)/%.o: $(SRC)/%.c
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $< -c -o $@
 
-run: $(BIN)/$(NAME)
+run: $(BIN)/$(NAME) $(BIN)/rng_zig_layers_gen 
+	@./$(BIN)/rng_zig_layers_gen > $(SRC)/rng/rng_zig_layers.c
 	@./$<
 
 watch:

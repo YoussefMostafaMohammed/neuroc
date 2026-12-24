@@ -6,7 +6,7 @@
 
 #define SAMPLE_COUNT (1 << 20)
 //#define RAND_FUN pcg32_random_r(&pcg32_global)
-// #define RAND_FUN rand()
+//#define RAND_FUN rand()
 #define RAND_FUN rand_u()
 
 #define WIDTH 960

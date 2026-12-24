@@ -4,6 +4,10 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <math.h>
+#define RNG_ZIGGURATE_LAYER_BITS 8
+#define RNG_SEARCH_ROUNDS_BITS 5
+extern const float lay_xs[];
+extern const float lay_ys[];
 
 #define PCG32_INITIALIZER \
     { 0x853c49e6748fea9bULL, 0xda3e39cb94b95bdbULL }
@@ -47,6 +51,32 @@ inline float u_to_f(uint32_t u){
 inline float rand_f(void)
 {
     return u_to_f(pcg32_random_r(&pcg32_global));
+}
+static inline float prob_dens(float x){
+  return  expf( -0.5 * x * x);
+}
+
+static inline float prob_dens_inv(float y)
+{
+    return sqrtf(-2.0f * logf(y));
+}
+
+
+static inline double rng_norm(void){
+  while(1){
+    uint32_t roll=rand_u(); 
+    uint32_t layer_idx = roll >>  (32 - RNG_ZIGGURATE_LAYER_BITS)  ;
+    float x = rand_f() * lay_xs[layer_idx];
+    int sign=(roll&2u)-1;
+    if(x<lay_xs[layer_idx+1]){
+      return sign*x;
+    } 
+    float layer_height=lay_ys[layer_idx + 1] - lay_ys[layer_idx];
+    float y = lay_ys[layer_idx] + rand_f() * layer_height;
+    if(y<prob_dens(x)){
+      return x*sign;
+    }
+  }
 }
 
 /* Public API */
