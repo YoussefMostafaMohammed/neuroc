@@ -1,6 +1,6 @@
 #include "rng.h"
 #include <stdio.h>
-#define X_LIMIT  100.0f
+#define X_LIMIT  5.0f
 #define Y_LIMIT 1.0f
 #define RNG_LAYER_COUNT (1<<RNG_ZIGGURATE_LAYER_BITS)
 #define RNG_SEARCH_ROUNDS (1<<RNG_SEARCH_ROUNDS_BITS)
@@ -36,12 +36,12 @@ int main(void){
     }
   }
   printf("const float lay_xs[]={\n");
-  for(size_t i =0 ;i<RNG_LAYER_COUNT;i++){
+  for(size_t i =0 ;i<=RNG_LAYER_COUNT;i++){
     printf("%0.10f,\n",lay_xs_loc[i]);
   }
   printf("};\n");
   printf("const float lay_ys[]={\n");
-  for(size_t i =0 ;i<RNG_LAYER_COUNT;i++){
+  for(size_t i =0 ;i<=RNG_LAYER_COUNT;i++){
     printf("%0.10f,\n",lay_ys_loc[i]);
   }
   printf("};\n");
