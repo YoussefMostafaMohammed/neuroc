@@ -10,29 +10,44 @@
 
 #define SAMPLE_LEN (10 * 1000 * 1000)
 float buffer[SAMPLE_LEN] = {};
+#define BEST_OF_N 4
 struct timespec start_time;
 struct timespec end_time;
 
+static uint64_t now_ns(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000000ULL
+         + (uint64_t)ts.tv_nsec;
+}
 int main()
-
 {
   rng_seed(time(NULL),1);
-  double mean = 0.0f;
-  float min = 0.5f, max = 0.5f;
-  clock_gettime(CLOCK_MONOTONIC,&start_time);
+  double mean = 0.0, min = 0.5 , max = 0.5 ;
+ 
+  uint64_t best_time_ns = UINT64_MAX;
 
-  for (int i = 0; i < SAMPLE_LEN; i++)
+  for (size_t i = 0; i < BEST_OF_N; ++i)
   {
-    buffer[i] = rng_norm();
+    uint64_t start = now_ns();
+    for (size_t j = 0; j < SAMPLE_LEN; ++j)
+    {
+        buffer[j] = rng_norm();
+    }
+
+    uint64_t elapsed = now_ns() - start;
+
+    if (elapsed < best_time_ns)
+        best_time_ns = elapsed;
   }
 
-  clock_gettime(CLOCK_MONOTONIC,&end_time);
-  double elapsed_time =
-        (end_time.tv_sec - start_time.tv_sec) +
-        (end_time.tv_nsec - start_time.tv_nsec) / 1e9;
-  
-  printf("time= %0.8f Nano second\n",elapsed_time/SAMPLE_LEN*1e9);
-  for (int i = 0; i < SAMPLE_LEN; i++)
+double ns_per_sample =
+    (double)best_time_ns / SAMPLE_LEN;
+
+printf("sample time: %.3f ns\n", ns_per_sample);
+
+  for (size_t i = 0; i < SAMPLE_LEN; i++)
   {
     mean+=buffer[i];
     min=(buffer[i]<min) ? buffer[i]:min;
@@ -41,8 +56,8 @@ int main()
 
   mean/=SAMPLE_LEN;
 
-  double var = 0.0f, dev, std, kur=0.0,devsqr=0.0;
-  for (int i = 0; i < SAMPLE_LEN; i++)
+  double var = 0.0, dev=0.0, std=0.0, kur=0.0,devsqr=0.0;
+  for (size_t i = 0; i < SAMPLE_LEN; i++)
   {
     dev=buffer[i]-mean;
     devsqr=dev*dev;

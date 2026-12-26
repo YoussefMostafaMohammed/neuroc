@@ -23,7 +23,7 @@ int main(void)
         uint32_t roll_a = RAND_FUN << 1;
         uint32_t roll_b = RAND_FUN << 1;
         size_t pixel_ix = roll_a * uint32_max_inv * WIDTH * HEIGHT;
-        uint8_t *pixel = &pix_buffer[pixel_ix * DEPTH];        
+        uint8_t *pixel = &pix_buffer[pixel_ix * DEPTH];
         double pixle_val = roll_b * uint32_max_inv;
         uint32_t pixel_col = pixle_val * (1 << 24);
         memcpy(pixel, &pixel_col, DEPTH);
