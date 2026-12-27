@@ -1,9 +1,10 @@
 #include "mat.h"
+#include <stddef.h>
 
 void mat_print(Mat m){
   for (size_t i=0; i<m.rows; i++) {
     for (size_t j=0; j<m.cols; j++) {
-      printf("%f ",m.data[(i * m.cols) + j]);
+      printf(" %6.2f",m.data[(i * m.cols) + j]);
      }
     printf("\n");
   }
@@ -24,4 +25,12 @@ void mat_mul(Mat c, Mat a, Mat b){
     }
   }
 return;
+}
+
+
+void mat_fun(Mat m,float fun(void)){
+  for(size_t i=0;i<m.cols*m.rows;++i){
+    m.data[i]=fun();
+  }
+  return;
 }

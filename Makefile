@@ -50,7 +50,7 @@ run: $(BIN)/$(NAME)
 	@./$<
 
 watch:
-	@find * -type f | entr -c make run
+	@find * -type f | entr -c make run -B
 
 clean:
 	@rm -rf $(OBJ) $(BIN) image.ppm

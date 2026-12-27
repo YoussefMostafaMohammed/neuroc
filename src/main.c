@@ -11,8 +11,6 @@
 #define SAMPLE_LEN (10 * 1000 * 1000)
 float buffer[SAMPLE_LEN] = {};
 #define BEST_OF_N 4
-struct timespec start_time;
-struct timespec end_time;
 
 static uint64_t now_ns(void)
 {
@@ -21,6 +19,7 @@ static uint64_t now_ns(void)
     return (uint64_t)ts.tv_sec * 1000000000ULL
          + (uint64_t)ts.tv_nsec;
 }
+
 int main()
 {
   rng_seed(time(NULL),1);
