@@ -6,7 +6,7 @@ LDLIBS=
 INC_DIRS = $(sort $(dir $(wildcard $(SRC)/*/*.h)))
 CPPFLAGS = $(addprefix -I,$(INC_DIRS))
 
-NAME=main
+NAME=mainmat
 GEN_SRCS=$(SRC)/rng/rng_zig_layers.c
 
 SRC=src
