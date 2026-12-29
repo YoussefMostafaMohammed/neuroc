@@ -61,14 +61,14 @@ run: $(BIN)/$(NAME)
 	@./$<
 
 test: $(TEST_BINS)
-	@$(TEST)/run_tests.sh
+	@$(TEST)/run_tests.sh $^
 
 $(BIN)/$(TEST)/%: $(TEST)/%.c $(LIB_OBJS)
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) $< -o $@
 
 watch:
-	@find * -type f | entr -c make run -B
+	@find * -type f | entr -c make test
 
 clean-build:
 	@rm -rf $(OBJ) $(BIN)
