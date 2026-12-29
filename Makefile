@@ -70,16 +70,19 @@ $(BIN)/$(TEST)/%: $(TEST)/%.c $(LIB_OBJS)
 watch:
 	@find * -type f | entr -c make run -B
 
-clean:
-	@rm -rf $(OBJ) $(BIN) image.ppm
+clean-build:
+	@rm -rf $(OBJ) $(BIN)
+
+clean-image:
+	@rm -rf image.ppm
 
 clean-gen:
-	@rm -rf src/rng/rng_zig_layers
+	@rm -rf src/rng/rng_zig_layers.c
 
 clean-test:
 	@rm -rf $(BIN)/$(TEST)
 
-clean-all: clean clean-gen clean-test
+clean: clean-build clean-image clean-gen clean-test
 
 .PHONY: all run test watch open clean clean-gen clean-test clean-all
 .SECONDARY: $(ALL_OBJS)
