@@ -6,12 +6,13 @@ LDLIBS=
 INC_DIRS = $(sort $(dir $(wildcard $(SRC)/*/*.h)))
 CPPFLAGS = $(addprefix -I,$(INC_DIRS))
 
-NAME=mainmat
 GEN_SRCS=$(SRC)/rng/rng_zig_layers.c
 
+NAME=main
 SRC=src
 OBJ=obj
 BIN=bin
+TEST=test
 
 LIB_SRCS= $(wildcard $(SRC)/*/*.c) $(GEN_SRCS)
 BIN_SRCS= $(wildcard $(SRC)/*.c)
@@ -22,6 +23,13 @@ BINS=$(patsubst $(SRC)/%.c,$(BIN)/%,$(BIN_SRCS))
 
 BIN_OBJS=$(patsubst $(SRC)/%.c,$(OBJ)/%.o,$(BIN_SRCS))
 LIB_OBJS=$(patsubst $(SRC)/%.c,$(OBJ)/%.o,$(LIB_SRCS))
+ALL_OBJS=$(LIB_OBJS) $(BIN_OBJS)
+TEST_SRCS=$(wildcard $(TEST)/*.c)
+TEST_BINS=$(patsubst $(TEST)/%.c,$(BIN)/$(TEST)/%,$(TEST_SRCS))
+
+debug:
+	@echo $(TEST_SRCS)
+	@echo $(TEST_BINS)
 
 all: $(BINS)
 
@@ -49,15 +57,27 @@ $(OBJ)/%.o: $(SRC)/%.c
 run: $(BIN)/$(NAME)
 	@./$<
 
+test: $(TEST_BINS)
+	@$(TEST)/run_tests.sh
+
+$(BIN)/$(TEST)/%: $(TEST)/%.c $(LIB_OBJS)
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) $< -o $@
+
 watch:
 	@find * -type f | entr -c make run -B
 
 clean:
 	@rm -rf $(OBJ) $(BIN) image.ppm
 
-clean-gen: clean
+clean-gen:
 	@rm -rf src/rng/rng_zig_layers
 
-.PHONY: all run watch clean open clean-gen
+clean-test:
+	@rm -rf $(BIN)/$(TEST)
+
+clean-all: clean clean-gen clean-test
+
+.PHONY: all run test watch open clean clean-gen clean-test clean-all
 
 -include $(DEPS)
