@@ -8,7 +8,7 @@ CPPFLAGS = $(addprefix -I,$(INC_DIRS))
 
 GEN_SRCS=$(SRC)/rng/rng_zig_layers.c
 
-NAME=main
+NAME=mainmat
 SRC=src
 OBJ=obj
 BIN=bin
@@ -24,14 +24,17 @@ BINS=$(patsubst $(SRC)/%.c,$(BIN)/%,$(BIN_SRCS))
 BIN_OBJS=$(patsubst $(SRC)/%.c,$(OBJ)/%.o,$(BIN_SRCS))
 LIB_OBJS=$(patsubst $(SRC)/%.c,$(OBJ)/%.o,$(LIB_SRCS))
 ALL_OBJS=$(LIB_OBJS) $(BIN_OBJS)
+
 TEST_SRCS=$(wildcard $(TEST)/*.c)
 TEST_BINS=$(patsubst $(TEST)/%.c,$(BIN)/$(TEST)/%,$(TEST_SRCS))
+
+all: $(BINS)
 
 debug:
 	@echo $(TEST_SRCS)
 	@echo $(TEST_BINS)
+	@echo $(ALL_OBJS)
 
-all: $(BINS)
 
 image.ppm: $(BIN)/rng_image
 	@$(BIN)/rng_image
@@ -79,5 +82,5 @@ clean-test:
 clean-all: clean clean-gen clean-test
 
 .PHONY: all run test watch open clean clean-gen clean-test clean-all
-
+.SECONDARY: $(ALL_OBJS)
 -include $(DEPS)
