@@ -65,7 +65,7 @@ test: $(TEST_BINS)
 
 $(BIN)/$(TEST)/%: $(TEST)/%.c $(LIB_OBJS)
 	@mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) $< -o $@
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) $^ -o $@
 
 watch:
 	@find * -type f | entr -c make test

@@ -1,5 +1,5 @@
-#ifndef MAT_H_
-#define MAT_H_
+#ifndef _MAT_H_
+#define _MAT_H_
 
 #include <stdint.h>
 #include<stdio.h>

@@ -20,7 +20,7 @@ do
     else 
       print_red "--> FAIL!\n"
       echo "$output"
-      exit 0
+      exit 1
     fi
 done 
 print_grn "\nALL TEST PASSED!\n"

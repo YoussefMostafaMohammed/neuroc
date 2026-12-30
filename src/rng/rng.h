@@ -1,5 +1,5 @@
-#ifndef RNG_H_
-#define RNG_H_
+#ifndef _RNG_H_
+#define _RNG_H_
 
 #include <stdint.h>
 #include <stdlib.h>
